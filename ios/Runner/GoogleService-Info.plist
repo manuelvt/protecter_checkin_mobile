@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyBF3g_tIijpGt13Op82uo9sSNVIR6NNFQw</string>
+	<key>GCM_SENDER_ID</key>
+	<string>871270130946</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.protecterapp.checkin</string>
+	<key>PROJECT_ID</key>
+	<string>brave-anagram-245723</string>
+	<key>STORAGE_BUCKET</key>
+	<string>brave-anagram-245723.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:871270130946:ios:52864e99dd33e2eb288e1b</string>
+	<key>DATABASE_URL</key>
+	<string>https://brave-anagram-245723.firebaseio.com</string>
+</dict>
+</plist>
