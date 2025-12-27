@@ -8,52 +8,91 @@ export 'api_manager.dart' show ApiCallResponse;
 
 const _kPrivateApiFunctionName = 'ffPrivateApiCall';
 
-/// Start Protecter Auth Group Code
+/// Start Protecter Group Code
 
-class ProtecterAuthGroup {
+class ProtecterGroup {
   static String getBaseUrl({
     String? app,
     String? version = '1.0.0',
-    String? email,
-    String? pass,
+    String? fbToken = '',
   }) {
     app ??= FFAppConstants.appKey;
-    email ??= FFDevEnvironmentValues().fbUser;
-    pass ??= FFDevEnvironmentValues().fbPass;
-    return 'https://api-erp.protecterapp.com:3101';
+    return 'https://app.protecterapp.com';
   }
 
   static Map<String, String> headers = {};
-  static LoginCall loginCall = LoginCall();
+  static LoginAuthCall loginAuthCall = LoginAuthCall();
+  static VerifyCodeAndIdCardCall verifyCodeAndIdCardCall =
+      VerifyCodeAndIdCardCall();
+  static FaceRecognitionCall faceRecognitionCall = FaceRecognitionCall();
+  static UploadImageForFaceRecogCall uploadImageForFaceRecogCall =
+      UploadImageForFaceRecogCall();
 }
 
-class LoginCall {
+class LoginAuthCall {
   Future<ApiCallResponse> call({
     String? app,
     String? version = '1.0.0',
-    String? email,
-    String? pass,
+    String? fbToken = '',
   }) async {
     app ??= FFAppConstants.appKey;
-    email ??= FFDevEnvironmentValues().fbUser;
-    pass ??= FFDevEnvironmentValues().fbPass;
-    final baseUrl = ProtecterAuthGroup.getBaseUrl(
+    final baseUrl = ProtecterGroup.getBaseUrl(
       app: app,
       version: version,
-      email: email,
-      pass: pass,
+      fbToken: fbToken,
     );
 
     final ffApiRequestBody = '''
 {
-  "username": "${escapeStringForJson(email)}",
-  "password": "${escapeStringForJson(pass)}"
+  "fbToken": "${escapeStringForJson(fbToken)}"
 }''';
     return ApiManager.instance.makeApiCall(
-      callName: 'Login',
-      apiUrl: '${baseUrl}/login?app=${app}&version=${version}',
+      callName: 'LoginAuth',
+      apiUrl: '${baseUrl}/api/auth/login?app=${app}&version=${version}',
       callType: ApiCallType.POST,
-      headers: {},
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+}
+
+class VerifyCodeAndIdCardCall {
+  Future<ApiCallResponse> call({
+    int? idStaff,
+    String? idCard = '',
+    String? app,
+    String? version = '1.0.0',
+    String? fbToken = '',
+  }) async {
+    app ??= FFAppConstants.appKey;
+    final baseUrl = ProtecterGroup.getBaseUrl(
+      app: app,
+      version: version,
+      fbToken: fbToken,
+    );
+
+    final ffApiRequestBody = '''
+{
+  "idStaff": ${idStaff},
+  "idCard": "${escapeStringForJson(idCard)}"
+}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'Verify code and id card',
+      apiUrl: '${baseUrl}/api/auth/agent?app=${app}&version=${version}',
+      callType: ApiCallType.POST,
+      headers: {
+        'Authorization': 'Bearer ${fbToken}',
+      },
       params: {},
       body: ffApiRequestBody,
       bodyType: BodyType.JSON,
@@ -66,30 +105,108 @@ class LoginCall {
     );
   }
 
-  String? token(dynamic response) => castToType<String>(getJsonField(
+  int? id(dynamic response) => castToType<int>(getJsonField(
         response,
-        r'''$.token''',
+        r'''$.id''',
       ));
-  String? uid(dynamic response) => castToType<String>(getJsonField(
+  String? lastName(dynamic response) => castToType<String>(getJsonField(
         response,
-        r'''$.user.uid''',
+        r'''$.lastName''',
       ));
-  List? access(dynamic response) => getJsonField(
+  String? firstName(dynamic response) => castToType<String>(getJsonField(
         response,
-        r'''$.user.access''',
-        true,
-      ) as List?;
-  dynamic user(dynamic response) => getJsonField(
+        r'''$.firstName''',
+      ));
+  String? status(dynamic response) => castToType<String>(getJsonField(
         response,
-        r'''$.user''',
-      );
-  int? code(dynamic response) => castToType<int>(getJsonField(
+        r'''$.status''',
+      ));
+  String? position(dynamic response) => castToType<String>(getJsonField(
         response,
-        r'''$.user.code''',
+        r'''$.position''',
+      ));
+  int? idDpto(dynamic response) => castToType<int>(getJsonField(
+        response,
+        r'''$.idDepartment''',
       ));
 }
 
-/// End Protecter Auth Group Code
+class FaceRecognitionCall {
+  Future<ApiCallResponse> call({
+    String? url = '',
+    String? urlRef = '',
+    String? app,
+    String? version = '1.0.0',
+    String? fbToken = '',
+  }) async {
+    app ??= FFAppConstants.appKey;
+    final baseUrl = ProtecterGroup.getBaseUrl(
+      app: app,
+      version: version,
+      fbToken: fbToken,
+    );
+
+    return ApiManager.instance.makeApiCall(
+      callName: 'Face Recognition',
+      apiUrl:
+          '${baseUrl}/api/face-recognition/recognition?app=${app}&version=${version}',
+      callType: ApiCallType.GET,
+      headers: {
+        'Authorization': 'Bearer ${fbToken}',
+      },
+      params: {
+        'url': url,
+        'urlRef': urlRef,
+      },
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+}
+
+class UploadImageForFaceRecogCall {
+  Future<ApiCallResponse> call({
+    int? id = 0,
+    FFUploadedFile? file,
+    String? app,
+    String? version = '1.0.0',
+    String? fbToken = '',
+  }) async {
+    app ??= FFAppConstants.appKey;
+    final baseUrl = ProtecterGroup.getBaseUrl(
+      app: app,
+      version: version,
+      fbToken: fbToken,
+    );
+
+    return ApiManager.instance.makeApiCall(
+      callName: 'Upload Image for Face Recog',
+      apiUrl:
+          '${baseUrl}/api/uploads/images/staff?app=${app}&version=${version}&isPublic=true&id=${id}',
+      callType: ApiCallType.POST,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        'Authorization': 'Bearer ${fbToken}',
+      },
+      params: {
+        'file': file,
+      },
+      bodyType: BodyType.MULTIPART,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+}
+
+/// End Protecter Group Code
 
 class ApiPagingParams {
   int nextPageNumber = 0;

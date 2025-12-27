@@ -75,13 +75,14 @@ class _FaceDetectionPageState extends State<FaceDetectionPage> {
   double? headEulerAngleY;
   double? headEulerAngleX;
   CameraImage? imageSmiling;
+  CameraImage? imageBlinking;
 
-  double umbralSmile = 0.5; // greater than
+  double umbralSmile = 0.7; // greater than
   double umbralOpenEyes = 0.1; // less than that for blink
   double umbralLookRight = -10; // less than
   double umbralLookLeft = 10; // greater than
-  double umbralLookUp = 10; // greater than
-  double umbralLookDown = -10; // less than
+  double umbralLookUp = 12; // greater than
+  double umbralLookDown = -12; // less than
 
   @override
   void initState() {
@@ -191,6 +192,7 @@ class _FaceDetectionPageState extends State<FaceDetectionPage> {
             actionCompleted ? face.leftEyeOpenProbability : 0;
         rightEyeOpenProbability =
             actionCompleted ? face.rightEyeOpenProbability : 0;
+        imageBlinking = image;
         break;
       case 'lookRight':
         actionCompleted = face.headEulerAngleY != null &&
@@ -214,26 +216,30 @@ class _FaceDetectionPageState extends State<FaceDetectionPage> {
       if (currentActionIndex >= challengeActions.length) {
         currentActionIndex = 0;
         if (mounted) {
-          // I.Image? _img = I.decodeImage(inputImage.bytes!);
-          // final encode = I.encodeJpg(_img!);
-          // final imageFile = new Image.memory(encode);
-          //
           // IMPORTANTE: evita procesar cada frame; pon un lock o throttle.
-          final uri = await cameraImageToJpegUri(
+          final uri1 = await cameraImageToJpegUri(
             imageSmiling!,
             rotationDegrees: 270, // p. ej. 90/270
             quality: 90,
           );
 
-          final imageFile = await loadImageAsFFUploadedFile(uri.toFilePath());
+          final imageFile1 = await loadImageAsFFUploadedFile(uri1.toFilePath());
+
+          final uri2 = await cameraImageToJpegUri(
+            imageBlinking!,
+            rotationDegrees: 270, // p. ej. 90/270
+            quality: 90,
+          );
+
+          final imageFile2 = await loadImageAsFFUploadedFile(uri2.toFilePath());
 
           // uri.toFilePath() -> ruta del JPEG
-          final res = 'JPEG: ${uri.toFilePath()}';
+          final res1 = 'JPEG: ${uri1.toFilePath()}';
 
-          // context.goNamed('HomePage');
           context.goNamed('HomePage', extra: {
-            "type": res,
-            "file": imageFile,
+            "type": res1,
+            "file1": imageFile1,
+            "file2": imageFile2,
             "smileValue": smilingProbability,
             "openLeftEyeValue": leftEyeOpenProbability,
             "openRightEyeValue": rightEyeOpenProbability,

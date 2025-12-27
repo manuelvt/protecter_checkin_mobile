@@ -6,9 +6,11 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'login_model.dart';
 export 'login_model.dart';
 
@@ -34,6 +36,22 @@ class _LoginWidgetState extends State<LoginWidget>
   void initState() {
     super.initState();
     _model = createModel(context, () => LoginModel());
+
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      GoRouter.of(context).prepareAuthEvent();
+      await authManager.signOut();
+      GoRouter.of(context).clearRedirectLocation();
+
+      FFAppState().deleteToken();
+      FFAppState().token = '';
+
+      FFAppState().code = 0;
+      FFAppState().idCard = '';
+      safeSetState(() {});
+
+      context.goNamedAuth(LoginWidget.routeName, context.mounted);
+    });
 
     _model.codeTextController ??= TextEditingController();
     _model.codeFocusNode ??= FocusNode();
@@ -145,6 +163,8 @@ class _LoginWidgetState extends State<LoginWidget>
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -498,34 +518,118 @@ class _LoginWidgetState extends State<LoginWidget>
                                     return;
                                   }
 
-                                  _model.apiResultAuth =
-                                      await ProtecterAuthGroup.loginCall.call();
-
-                                  if ((_model.apiResultAuth?.succeeded ??
-                                      true)) {
-                                    FFAppState().code = int.parse(
-                                        _model.codeTextController.text);
-                                    FFAppState().idCard =
-                                        _model.idCardTextController.text;
-                                    safeSetState(() {});
-
-                                    context.goNamedAuth(
-                                      FaceRecPageWidget.routeName,
-                                      context.mounted,
-                                      extra: <String, dynamic>{
-                                        kTransitionInfoKey: TransitionInfo(
-                                          hasTransition: true,
-                                          transitionType:
-                                              PageTransitionType.fade,
-                                        ),
-                                      },
+                                  if (currentJwtToken != '') {
+                                    // Login API
+                                    _model.apiResultAuth =
+                                        await ProtecterGroup.loginAuthCall.call(
+                                      fbToken: currentJwtToken,
                                     );
+
+                                    if ((_model.apiResultAuth?.succeeded ??
+                                        true)) {
+                                      FFAppState().code = int.parse(
+                                          _model.codeTextController.text);
+                                      FFAppState().idCard =
+                                          _model.idCardTextController.text;
+                                      safeSetState(() {});
+                                      _model.apiResultVerify =
+                                          await ProtecterGroup
+                                              .verifyCodeAndIdCardCall
+                                              .call(
+                                        idStaff: int.tryParse(
+                                            _model.codeTextController.text),
+                                        idCard:
+                                            _model.idCardTextController.text,
+                                        fbToken: currentJwtToken,
+                                      );
+
+                                      if ((_model.apiResultVerify?.succeeded ??
+                                          true)) {
+                                        // Update photo
+                                        FFAppState().urlPhoto = getJsonField(
+                                          (_model.apiResultVerify?.jsonBody ??
+                                              ''),
+                                          r'''$.profilePhoto''',
+                                        ).toString();
+                                        safeSetState(() {});
+
+                                        context.goNamedAuth(
+                                          InstructionsWidget.routeName,
+                                          context.mounted,
+                                          extra: <String, dynamic>{
+                                            kTransitionInfoKey: TransitionInfo(
+                                              hasTransition: true,
+                                              transitionType:
+                                                  PageTransitionType.fade,
+                                            ),
+                                          },
+                                        );
+                                      } else {
+                                        FFAppState().deleteToken();
+                                        FFAppState().token = '';
+
+                                        FFAppState().code = 0;
+                                        FFAppState().idCard = '';
+                                        FFAppState().urlPhoto = '';
+                                        safeSetState(() {});
+                                        await showDialog(
+                                          context: context,
+                                          builder: (alertDialogContext) {
+                                            return AlertDialog(
+                                              title: Text('Código Inválido'),
+                                              content: Text(
+                                                  'Código/Cédula inválido'),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () =>
+                                                      Navigator.pop(
+                                                          alertDialogContext),
+                                                  child: Text('Ok'),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
+                                        GoRouter.of(context).prepareAuthEvent();
+                                        await authManager.signOut();
+                                        GoRouter.of(context)
+                                            .clearRedirectLocation();
+                                      }
+                                    } else {
+                                      await showDialog(
+                                        context: context,
+                                        builder: (alertDialogContext) {
+                                          return AlertDialog(
+                                            title: Text('Error'),
+                                            content: Text(
+                                                'Ha ocurrido un problema de autenticación. Contacte Soporte Técnico'),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () => Navigator.pop(
+                                                    alertDialogContext),
+                                                child: Text('Ok'),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                      FFAppState().deleteToken();
+                                      FFAppState().token = '';
+
+                                      FFAppState().code = 0;
+                                      FFAppState().idCard = '';
+                                      safeSetState(() {});
+                                      GoRouter.of(context).prepareAuthEvent();
+                                      await authManager.signOut();
+                                      GoRouter.of(context)
+                                          .clearRedirectLocation();
+                                    }
                                   } else {
                                     await showDialog(
                                       context: context,
                                       builder: (alertDialogContext) {
                                         return AlertDialog(
-                                          title: Text('Error'),
+                                          title: Text('Autenticación'),
                                           content: Text(
                                               'Ha ocurrido un problema de autenticación. Contacte Soporte Técnico'),
                                           actions: [
@@ -538,10 +642,6 @@ class _LoginWidgetState extends State<LoginWidget>
                                         );
                                       },
                                     );
-                                    GoRouter.of(context).prepareAuthEvent();
-                                    await authManager.signOut();
-                                    GoRouter.of(context)
-                                        .clearRedirectLocation();
                                   }
                                 } else {
                                   await showDialog(

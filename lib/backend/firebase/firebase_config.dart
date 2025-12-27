@@ -5,13 +5,12 @@ Future initFirebase() async {
   if (kIsWeb) {
     await Firebase.initializeApp(
         options: FirebaseOptions(
-            apiKey: "AIzaSyAvSg4ELHxwxIb-hHqUZs03XNmiSfjsDjg",
-            authDomain: "brave-anagram-245723.firebaseapp.com",
-            projectId: "brave-anagram-245723",
-            storageBucket: "brave-anagram-245723.appspot.com",
-            messagingSenderId: "871270130946",
-            appId: "1:871270130946:web:dc6458dbf6c9d06a288e1b",
-            measurementId: "G-6WBC36YRTS"));
+            apiKey: "AIzaSyBGdjxUEPqrR5HeQxHfe3hWPGhsOYiJgl0",
+            authDomain: "protecter-2.firebaseapp.com",
+            projectId: "protecter-2",
+            storageBucket: "protecter-2.firebasestorage.app",
+            messagingSenderId: "218331867069",
+            appId: "1:218331867069:web:f5190f8fccab444a4114d4"));
   } else {
     await Firebase.initializeApp();
   }

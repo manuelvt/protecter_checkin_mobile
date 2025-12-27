@@ -16,8 +16,10 @@ class LoginModel extends FlutterFlowModel<LoginWidget> {
   TextEditingController? idCardTextController;
   late bool idCardVisibility;
   String? Function(BuildContext, String?)? idCardTextControllerValidator;
-  // Stores action output result for [Backend Call - API (Login)] action in Button widget.
+  // Stores action output result for [Backend Call - API (LoginAuth)] action in Button widget.
   ApiCallResponse? apiResultAuth;
+  // Stores action output result for [Backend Call - API (Verify code and id card)] action in Button widget.
+  ApiCallResponse? apiResultVerify;
 
   @override
   void initState(BuildContext context) {

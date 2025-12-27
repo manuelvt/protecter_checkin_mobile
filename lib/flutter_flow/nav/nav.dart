@@ -75,13 +75,13 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
       refreshListenable: appStateNotifier,
       navigatorKey: appNavigatorKey,
       errorBuilder: (context, state) =>
-          appStateNotifier.loggedIn ? FaceRecPageWidget() : LoginWidget(),
+          appStateNotifier.loggedIn ? InstructionsWidget() : LoginWidget(),
       routes: [
         FFRoute(
           name: '_initialize',
           path: '/',
           builder: (context, _) =>
-              appStateNotifier.loggedIn ? FaceRecPageWidget() : LoginWidget(),
+              appStateNotifier.loggedIn ? InstructionsWidget() : LoginWidget(),
         ),
         FFRoute(
           name: FaceRecPageWidget.routeName,
@@ -103,8 +103,8 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               'type',
               ParamType.String,
             ),
-            file: params.getParam(
-              'file',
+            file1: params.getParam(
+              'file1',
               ParamType.FFUploadedFile,
             ),
             smileValue: params.getParam(
@@ -127,7 +127,17 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               'headEulerAngleX',
               ParamType.double,
             ),
+            file2: params.getParam(
+              'file2',
+              ParamType.FFUploadedFile,
+            ),
           ),
+        ),
+        FFRoute(
+          name: InstructionsWidget.routeName,
+          path: InstructionsWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => InstructionsWidget(),
         )
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );
@@ -316,7 +326,7 @@ class FFRoute {
                   color: Colors.transparent,
                   child: Center(
                     child: Image.asset(
-                      'assets/images/protecter-logo1024.png',
+                      'assets/images/protecter-logo1024s.png',
                       width: 250.0,
                       height: 250.0,
                       fit: BoxFit.cover,

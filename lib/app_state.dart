@@ -53,6 +53,12 @@ class FFAppState extends ChangeNotifier {
   set idCard(String value) {
     _idCard = value;
   }
+
+  String _urlPhoto = '';
+  String get urlPhoto => _urlPhoto;
+  set urlPhoto(String value) {
+    _urlPhoto = value;
+  }
 }
 
 void _safeInit(Function() initializeField) {
